@@ -64,5 +64,7 @@
         <file>Sprits d3/objetos_N2/hueco.png</file>
         <file>Sprits d3/objetos_N2/machaAceite.png</file>
         <file>Sprits d3/objetos_N2/Carro_Policia.png</file>
+        <file>Audios/choque_carro.mp3</file>
+        <file>Audios/golpe_policia.mp3</file>
     </qresource>
 </RCC>

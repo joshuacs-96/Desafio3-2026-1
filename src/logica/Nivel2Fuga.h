@@ -31,6 +31,7 @@ public:
     double obtenerTiempoRestante() const;
     double obtenerVelocidadScroll() const;
     bool estaEnModoDificil() const;
+    int obtenerGolpesPolicia() const;
     const QVector<RecolectableNivel2>& obtenerRecolectables() const;
 
 private:
@@ -56,4 +57,5 @@ private:
     int danoPolicia;
     int ultimoCarril;
     double tiempoParaRecolectable;
+    int golpesPolicia = 0;
 };
