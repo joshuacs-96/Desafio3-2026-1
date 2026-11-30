@@ -11,7 +11,6 @@
 #include "ItemRecolectable.h"
 #include "Minion.h"
 #include "Nivel.h"
-#include "Ruido.h"
 
 class Nivel1Banco : public Nivel {
 public:
@@ -49,8 +48,7 @@ public:
     void finalizarCaptura();
 
 private:
-private:
-    void procesarRuido(const Ruido& ruido);
+    void procesarRuido(const QPointF& posicion, double intensidad);
     void recogerItemsCercanos();
     void verificarCaptura();
     void verificarObjetivo();
@@ -66,7 +64,6 @@ private:
     double radioCaptura;
     bool laserActivado;
     Edificio edificio;
-    QVector<ItemRecolectable> items;
     double resistenciaSoporte = 40.0;
     int ruidoGolpes = 0;
     double tiempoDesdeGolpe = 0.0;

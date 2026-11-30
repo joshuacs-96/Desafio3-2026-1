@@ -55,7 +55,7 @@ private:
     void reproducirGolpe(int golpesConsecutivos);
     void reproducirRisa();
     void sincronizarObstaculos(const QVector<Obstaculo>& obstaculos);
-    void sincronizarRecolectables(const QVector<RecolectableNivel2>& items);
+    void sincronizarRecolectables(const QVector<ItemRecolectable>& items);
 
     QPointF aEscena(const QPointF& logico) const;
     QPixmap tira(const Animacion& animacion);

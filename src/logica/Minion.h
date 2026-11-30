@@ -2,8 +2,6 @@
 
 #include <QPointF>
 
-#include "Ruido.h"
-
 class Minion {
 public:
     Minion();
@@ -15,7 +13,7 @@ public:
     void actualizar(double deltaTiempo);
 
     bool hayRisaPendiente() const;
-    Ruido generarRisaAutomatica();
+    void generarRisaAutomatica();
 
     QPointF obtenerPosicion() const;
     QPointF obtenerPosicionSuelo() const;     // posición sin contar la altura del salto

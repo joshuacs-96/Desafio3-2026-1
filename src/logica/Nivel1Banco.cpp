@@ -59,17 +59,17 @@ void Nivel1Banco::iniciar() {
     guardia.registrarZona("Piso 1 izquierda", QPointF(45.0, edificio.alturaDelPiso(0)));
     guardia.registrarZona("Piso 2 izquierda", QPointF(45.0, edificio.alturaDelPiso(1)));
 
-    items.clear();
+    recolectables.clear();
 
     // Botín dentro de la bóveda (piso 3, a la derecha de la puerta): se activa al abrirla
-    items.append(ItemRecolectable("Lingote", QPointF(300.0, PISO_Y[2]), 1, true));
-    items.append(ItemRecolectable("Bolsa",   QPointF(325.0, PISO_Y[2]), 2, true));
-    items.append(ItemRecolectable("Lingote", QPointF(350.0, PISO_Y[2]), 1, true));
-    items.append(ItemRecolectable("Bolsa",   QPointF(375.0, PISO_Y[2]), 2, true));
+    recolectables.append(ItemRecolectable("Lingote", QPointF(300.0, PISO_Y[2]), 1, true));
+    recolectables.append(ItemRecolectable("Bolsa",   QPointF(325.0, PISO_Y[2]), 2, true));
+    recolectables.append(ItemRecolectable("Lingote", QPointF(350.0, PISO_Y[2]), 1, true));
+    recolectables.append(ItemRecolectable("Bolsa",   QPointF(375.0, PISO_Y[2]), 2, true));
 
     // Bananas repartidas por los pisos de abajo (activan el modo fortachón)
-    items.append(ItemRecolectable("Banana", QPointF(150.0, PISO_Y[0]), 0, false));
-    items.append(ItemRecolectable("Banana", QPointF(120.0, PISO_Y[1]), 0, false));
+    recolectables.append(ItemRecolectable("Banana", QPointF(150.0, PISO_Y[0]), 0, false));
+    recolectables.append(ItemRecolectable("Banana", QPointF(120.0, PISO_Y[1]), 0, false));
 }
 
 void Nivel1Banco::actualizar(double deltaTiempo) {
@@ -93,12 +93,12 @@ void Nivel1Banco::actualizar(double deltaTiempo) {
 
     if (minion.hayRisaPendiente()) {
         ++risasEmitidas;
-        procesarRuido(minion.generarRisaAutomatica());
+        minion.generarRisaAutomatica();
+        procesarRuido(minion.obtenerPosicion(), 6.0);
     }
 
     if (camara.detecta(minion)) {
-        Ruido alarma {"Alarma de camara", minion.obtenerPosicion(), 10.0, 1.0};
-        procesarRuido(alarma);
+        procesarRuido(minion.obtenerPosicion(), 10.0);
     }
 
     guardia.ver(minion.obtenerPosicionSuelo(), minion.estaEnEscalera(),
@@ -192,8 +192,7 @@ void Nivel1Banco::danarPuerta(double dano) {
     boveda.recibirDanio(dano);
     if (!estabaAbierta && boveda.estaAbierta()) activarAlarmaBoveda();
 
-    Ruido golpe {"Golpe a la puerta", minion.obtenerPosicion(), 7.0, 1.0};
-    procesarRuido(golpe);
+    procesarRuido(minion.obtenerPosicion(), 7.0);
 }
 
 bool Nivel1Banco::cercaDeObjetivo() const {
@@ -216,8 +215,7 @@ void Nivel1Banco::golpear() {
     ++ruidoGolpes;
     tiempoDesdeGolpe = 0.0;
     if (ruidoGolpes >= 3) {
-        Ruido ruido {"Golpes", minion.obtenerPosicionSuelo(), 7.0, 1.0};
-        procesarRuido(ruido);
+        procesarRuido(minion.obtenerPosicionSuelo(), 7.0);
     }
 }
 
@@ -261,7 +259,7 @@ const Minion& Nivel1Banco::obtenerMinion() const { return minion; }
 const Boveda& Nivel1Banco::obtenerBoveda() const { return boveda; }
 const CamaraSeguridad& Nivel1Banco::obtenerCamara() const { return camara; }
 const GuardiaCentinela& Nivel1Banco::obtenerGuardia() const { return guardia; }
-const QVector<ItemRecolectable>& Nivel1Banco::obtenerItems() const { return items; }
+const QVector<ItemRecolectable>& Nivel1Banco::obtenerItems() const { return recolectables; }
 const Edificio& Nivel1Banco::obtenerEdificio() const { return edificio; }
 int Nivel1Banco::obtenerBotinRecolectado() const { return botinRecolectado; }
 QPointF Nivel1Banco::obtenerPosicionPuerta() const { return POSICION_PUERTA; }
@@ -275,8 +273,8 @@ bool Nivel1Banco::puedeEscapar() const {
     return boveda.estaAbierta() && botinRecolectado >= boveda.obtenerBotinMinimo();
 }
 
-void Nivel1Banco::procesarRuido(const Ruido& ruido) {
-    guardia.percibir(ruido.posicion, ruido.intensidad);
+void Nivel1Banco::procesarRuido(const QPointF& posicion, double intensidad) {
+    guardia.percibir(posicion, intensidad);
 }
 
 void Nivel1Banco::verificarLaser() {
@@ -306,8 +304,7 @@ void Nivel1Banco::verificarLaser() {
                 muertePorLaser = true;
                 perdido = true;
             }
-            Ruido alarma {"Alarma de laser", posicion, 10.0, 1.0};
-            procesarRuido(alarma);
+            procesarRuido(posicion, 10.0);
         }
     }
     contactoLaserSuelo = tocaSuelo;
@@ -338,13 +335,12 @@ void Nivel1Banco::verificarLaser() {
         }
         minion.establecerPosicion(QPointF(laserX + lado * 22.0, posicion.y()));
         tiempoBloqueoLaser = 0.4;
-        Ruido alarma {"Alarma de laser", posicion, 10.0, 1.0};
-        procesarRuido(alarma);
+        procesarRuido(posicion, 10.0);
     }
 }
 
 void Nivel1Banco::recogerItemsCercanos() {
-    for (ItemRecolectable& item : items) {
+    for (ItemRecolectable& item : recolectables) {
         if (item.fueRecogido()) {
             continue;
         }

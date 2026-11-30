@@ -108,10 +108,8 @@ bool Minion::hayRisaPendiente() const {
     return risaPendiente;
 }
 
-Ruido Minion::generarRisaAutomatica() {
+void Minion::generarRisaAutomatica() {
     risaPendiente = false;
-
-    return Ruido {"Risa", posicion, 6.0, 1.0};
 }
 
 QPointF Minion::obtenerPosicion() const {

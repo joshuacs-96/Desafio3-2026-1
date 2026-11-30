@@ -14,6 +14,7 @@ public:
     bool estaDentroDeBoveda() const;
     bool fueRecogido() const;
     void recoger();
+    void moverHorizontalmente(double desplazamiento);
 
 private:
     QString tipo;

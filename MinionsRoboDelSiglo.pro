@@ -49,5 +49,4 @@ HEADERS += \
     src/logica/Nivel.h \
     src/logica/Nivel1Banco.h \
     src/logica/Nivel2Fuga.h \
-    src/logica/Obstaculo.h \
-    src/logica/Ruido.h
+    src/logica/Obstaculo.h

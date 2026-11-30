@@ -1,5 +1,8 @@
 #pragma once
 
+#include <QVector>
+#include "ItemRecolectable.h"
+
 class Nivel {
 public:
     virtual ~Nivel() = default;
@@ -11,6 +14,7 @@ public:
     bool estaPerdido() const;
 
 protected:
+    QVector<ItemRecolectable> recolectables;
     bool completado = false;
     bool perdido = false;
 };

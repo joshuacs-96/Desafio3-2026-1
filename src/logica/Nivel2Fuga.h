@@ -10,12 +10,6 @@
 #include "Nivel.h"
 #include "Obstaculo.h"
 
-struct RecolectableNivel2 {
-    QString tipo;
-    QPointF posicion;
-    bool activo = true;
-};
-
 class Nivel2Fuga : public Nivel {
 public:
     explicit Nivel2Fuga(bool modoDificil = false);
@@ -31,7 +25,7 @@ public:
     double obtenerTiempoRestante() const;
     double obtenerVelocidadScroll() const;
     bool estaEnModoDificil() const;
-    const QVector<RecolectableNivel2>& obtenerRecolectables() const;
+    const QVector<ItemRecolectable>& obtenerRecolectables() const;
 
 private:
     void configurarDificultad();
@@ -46,7 +40,6 @@ private:
     CarroPolicia carroPolicia;
 
     QVector<Obstaculo> obstaculos;
-    QVector<RecolectableNivel2> recolectables;
 
     bool modoDificil;
     double tiempoRestante;

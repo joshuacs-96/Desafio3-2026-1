@@ -15,3 +15,6 @@ int ItemRecolectable::obtenerValor() const { return valor; }
 bool ItemRecolectable::estaDentroDeBoveda() const { return dentroDeBoveda; }
 bool ItemRecolectable::fueRecogido() const { return recogido; }
 void ItemRecolectable::recoger() { recogido = true; }
+void ItemRecolectable::moverHorizontalmente(double desplazamiento) {
+    posicion.rx() += desplazamiento;
+}

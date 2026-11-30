@@ -202,47 +202,44 @@ void Nivel2Fuga::generarRecolectable() {
     const QString tipo = QRandomGenerator::global()->bounded(2) == 0
                              ? "Banana" : "Lingote";
 
-    recolectables.append({
-        tipo,
-        QPointF(X_APARICION, CARRIL_Y[carril]),
-        true
-    });
+    recolectables.append(ItemRecolectable(tipo, QPointF(X_APARICION, CARRIL_Y[carril]),
+                                        0, false));
 }
 
 void Nivel2Fuga::desplazarRecolectables(double deltaTiempo) {
     const double desplazamiento = velocidadScroll * deltaTiempo;
 
-    for (RecolectableNivel2& item : recolectables) {
-        item.posicion.rx() -= desplazamiento;
+    for (ItemRecolectable& item : recolectables) {
+        item.moverHorizontalmente(-desplazamiento);
     }
 
     while (!recolectables.isEmpty()
-           && recolectables.first().posicion.x() < X_DESAPARICION) {
+           && recolectables.first().obtenerPosicion().x() < X_DESAPARICION) {
         recolectables.removeFirst();
     }
 }
 
 void Nivel2Fuga::verificarColisionesRecolectables() {
-    for (RecolectableNivel2& item : recolectables) {
-        if (!item.activo) {
+    for (ItemRecolectable& item : recolectables) {
+        if (item.fueRecogido()) {
             continue;
         }
 
-        QLineF distancia(carroJugador.obtenerPosicion(), item.posicion);
+        QLineF distancia(carroJugador.obtenerPosicion(), item.obtenerPosicion());
 
         if (distancia.length() <= 35.0) {
-            if (item.tipo == "Lingote") {
+            if (item.obtenerTipo() == "Lingote") {
                 carroJugador.recuperarIntegridad(10.0);
-            } else if (item.tipo == "Banana") {
+            } else if (item.obtenerTipo() == "Banana") {
                 carroJugador.activarEscudo(5.0);
             }
 
-            item.activo = false;
+            item.recoger();
         }
     }
 }
 
-const QVector<RecolectableNivel2>& Nivel2Fuga::obtenerRecolectables() const {
+const QVector<ItemRecolectable>& Nivel2Fuga::obtenerRecolectables() const {
     return recolectables;
 }
 

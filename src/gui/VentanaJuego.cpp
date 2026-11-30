@@ -819,7 +819,7 @@ void VentanaJuego::sincronizarObstaculos(
 }
 
 void VentanaJuego::sincronizarRecolectables(
-    const QVector<RecolectableNivel2>& items) {
+    const QVector<ItemRecolectable>& items) {
 
     using namespace ConfigGrafica;
 
@@ -830,7 +830,7 @@ void VentanaJuego::sincronizarRecolectables(
 
     // Crear sprites para los objetos nuevos
     for (int i = recolectablesN2Items.size(); i < items.size(); ++i) {
-        if (items[i].tipo == "Banana") {
+        if (items[i].obtenerTipo() == "Banana") {
             recolectablesN2Items.append(
                 crearSprite(Anim::BANANA_N2, Anim::TAM_BANANA_N2, false, 2.5));
         } else {
@@ -841,12 +841,12 @@ void VentanaJuego::sincronizarRecolectables(
 
     // Actualizar posición y visibilidad
     for (int i = 0; i < items.size(); ++i) {
-        recolectablesN2Items[i]->setVisible(items[i].activo);
+        recolectablesN2Items[i]->setVisible(!items[i].fueRecogido());
 
         const double flotar = std::sin(tiempoAnimacion * 4.0 + i) * 3.0;
 
         recolectablesN2Items[i]->setPos(
-            aEscena(items[i].posicion) + QPointF(0.0, flotar));
+            aEscena(items[i].obtenerPosicion()) + QPointF(0.0, flotar));
     }
 }
 
