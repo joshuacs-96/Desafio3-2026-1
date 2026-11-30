@@ -213,7 +213,12 @@ void GestorJuego::tickNivel2(double dt) {
     const double integridadAntes = n2->obtenerCarroJugador().obtenerIntegridad();
     const double escudoAntes = n2->obtenerCarroJugador().obtenerTiempoEscudo();
     const int golpesPoliciaAntes = n2->obtenerGolpesPolicia();
+    const bool avisoAntes = n2->obtenerCarroPolicia().estaAvisando();
     n2->actualizar(dt);
+
+    if (!avisoAntes && n2->obtenerCarroPolicia().estaAvisando()) {
+        emit alertaPatrulla();
+    }
 
     if (n2->obtenerGolpesPolicia() > golpesPoliciaAntes) {
         emit policiaGolpeoCarro();          // golpe de la patrulla

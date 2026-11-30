@@ -19,6 +19,8 @@ public:
     bool estaEnPantalla() const;
     bool estaCercaDelJugador() const;
     bool debeGolpear() const;
+    bool estaAvisando() const;
+    bool estaEmbestiendo() const;
     QPointF obtenerPosicion() const;
     double obtenerRadioSensor() const;
     double obtenerTiempoCerca() const;
@@ -34,6 +36,10 @@ private:
     bool yaGolpeo;
     bool cercaDelJugador;
     bool retrocediendo;
+    bool avisando;
+    double tiempoAviso;
+    double carrilObjetivo;
+    double tiempoEmbestida;
 
     double radioSensor;
     double tiempoMaximoCerca;

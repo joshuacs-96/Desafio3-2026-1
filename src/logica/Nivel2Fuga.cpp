@@ -16,7 +16,7 @@ constexpr double X_CARRO = 180.0;                     // el carro no avanza: se 
 constexpr double MARGEN_CARRIL = 25.0;                   // cuánto puede salirse de los carriles
 constexpr double X_APARICION = 700.0;                    // los obstáculos nacen fuera de pantalla, a la derecha
 constexpr double X_DESAPARICION = -80.0;                 // y se eliminan al salir por la izquierda
-constexpr double DURACION_NIVEL = 20.0;                  // segundos que hay que aguantar
+constexpr double DURACION_NIVEL = 15.0;                  // segundos que hay que aguantar
 }
 
 Nivel2Fuga::Nivel2Fuga(bool modoDificil)
@@ -192,11 +192,6 @@ void Nivel2Fuga::verificarColisiones() {
         QLineF distancia(carroJugador.obtenerPosicion(), obstaculo.obtenerPosicion());
 
         if (distancia.length() <= obstaculo.obtenerRadioColision()) {
-
-            // La patrulla solo aprovecha el choque si no hay escudo.
-            if (!carroJugador.estaProtegido()) {
-                carroPolicia.activarEmbestida();
-            }
 
             obstaculo.aplicarEfecto(carroJugador);
         }

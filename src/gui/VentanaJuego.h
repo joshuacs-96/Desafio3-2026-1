@@ -56,6 +56,7 @@ private:
     void reproducirRisa();
     void reproducirGolpePolicia();
     void reproducirChoque();
+    void reproducirAlertaPatrulla();
     void sincronizarObstaculos(const QVector<Obstaculo>& obstaculos);
     void sincronizarRecolectables(const QVector<ItemRecolectable>& items);
 
@@ -85,6 +86,7 @@ private:
     QMediaPlayer* sonidoGolpe;
     QMediaPlayer* sonidoPolicia;
     QMediaPlayer* sonidoChoque;
+    QMediaPlayer* sonidoAlertaPatrulla;
     QAudioOutput* salidaGolpe;
     QTimer* limiteSonidoGolpe;
 

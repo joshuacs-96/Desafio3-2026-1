@@ -1,5 +1,7 @@
 <RCC>
     <qresource prefix="/">
+        <file>Audios/Alerta (Sonido).mp3</file>
+        <file>Sprits d3/objetos_N2/Carro_Policia_alerta.png</file>
         <file>Audios/Speed of Light.mp3</file>
         <file>Audios/Minions laugh sound.mp3</file>
         <file>Audios/EFECTOS DE SONIDO golpes de martillo.mp3</file>

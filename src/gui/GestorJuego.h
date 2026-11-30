@@ -42,6 +42,7 @@ signals:
     void bananaUsada();
     void minionRio();
     void golpeRealizado(int golpesConsecutivos);
+    void alertaPatrulla();
     void carroGolpeado();
     void policiaGolpeoCarro();
     void nivelCompletado(int numero);

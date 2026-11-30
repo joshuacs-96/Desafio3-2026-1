@@ -101,6 +101,7 @@ inline constexpr Animacion CARRO_NORMAL     {"Sprits d3/objetos_N2/CarroPersecuc
 inline constexpr Animacion CARRO_SEMIDANADO {"Sprits d3/objetos_N2/CarroPersecucion_semidanado", 1, 0.0, 64, 128};
 inline constexpr Animacion CARRO_DANADO     {"Sprits d3/objetos_N2/CarroPersecucion_danado", 1, 0.0, 64, 128};
 inline constexpr Animacion CARRO_POLICIA    {"Sprits d3/objetos_N2/Carro_Policia", 1, 0.0, 64, 128};
+inline constexpr Animacion CARRO_POLICIA_ALERTA {"Sprits d3/objetos_N2/Carro_Policia_alerta", 1, 0.0, 64, 128};
 inline constexpr Animacion OBS_CONO     {"Sprits d3/objetos_N2/cono", 1, 0.0, 64, 64};
 inline constexpr Animacion OBS_BARRERA  {"Sprits d3/objetos_N2/cono", 1, 0.0, 96, 40};
 inline constexpr Animacion OBS_HUECO    {"Sprits d3/objetos_N2/hueco", 1, 0.0, 64, 64};

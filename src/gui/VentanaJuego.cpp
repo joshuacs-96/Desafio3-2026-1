@@ -97,7 +97,7 @@ VentanaJuego::VentanaJuego(GestorJuego* gestor, QWidget* padre)
 
     musicaFondo = new QMediaPlayer(this);
     auto* salidaMusica = new QAudioOutput(this);
-    salidaMusica->setVolume(0.08);
+    salidaMusica->setVolume(0.12);
     musicaFondo->setAudioOutput(salidaMusica);
     musicaFondo->setSource(QUrl("qrc:/Audios/Speed of Light.mp3"));
     musicaFondo->setLoops(QMediaPlayer::Infinite);
@@ -120,6 +120,12 @@ VentanaJuego::VentanaJuego(GestorJuego* gestor, QWidget* padre)
     sonidoChoque->setAudioOutput(salidaChoque);
     sonidoChoque->setSource(QUrl("qrc:/Audios/choque_carro.mp3"));
 
+    sonidoAlertaPatrulla = new QMediaPlayer(this);
+    auto* salidaAlerta = new QAudioOutput(this);
+    salidaAlerta->setVolume(0.8);
+    sonidoAlertaPatrulla->setAudioOutput(salidaAlerta);
+    sonidoAlertaPatrulla->setSource(QUrl("qrc:/Audios/Alerta (Sonido).mp3"));
+
     sonidoGolpe = new QMediaPlayer(this);
     salidaGolpe = new QAudioOutput(this);
     sonidoGolpe->setAudioOutput(salidaGolpe);
@@ -139,6 +145,7 @@ VentanaJuego::VentanaJuego(GestorJuego* gestor, QWidget* padre)
     connect(gestor, &GestorJuego::golpeRealizado, this, &VentanaJuego::reproducirGolpe);
     connect(gestor, &GestorJuego::carroGolpeado, this, &VentanaJuego::reproducirChoque);
     connect(gestor, &GestorJuego::policiaGolpeoCarro, this, &VentanaJuego::reproducirGolpePolicia);
+    connect(gestor, &GestorJuego::alertaPatrulla, this, &VentanaJuego::reproducirAlertaPatrulla);
 
     // En cola, para que los mensajes no se muestren dentro del tick del temporizador
     connect(gestor, &GestorJuego::nivelCompletado, this, &VentanaJuego::mostrarFinDeNivel,
@@ -168,6 +175,12 @@ void VentanaJuego::reproducirChoque() {
     sonidoChoque->stop();
     sonidoChoque->setPosition(0);
     sonidoChoque->play();
+}
+
+void VentanaJuego::reproducirAlertaPatrulla() {
+    sonidoAlertaPatrulla->stop();
+    sonidoAlertaPatrulla->setPosition(0);
+    sonidoAlertaPatrulla->play();
 }
 
 void VentanaJuego::reproducirGolpe(int golpesConsecutivos) {
@@ -301,6 +314,7 @@ void VentanaJuego::construirNivel(int numero) {
     sonidoGolpe->stop();
     sonidoPolicia->stop();
     sonidoChoque->stop();
+    sonidoAlertaPatrulla->stop();
     if (musicaFondo->playbackState() != QMediaPlayer::PlayingState) {
         musicaFondo->play();
     }
@@ -676,6 +690,10 @@ void VentanaJuego::actualizarNivel1(double dt) {
     usarAnimacion(puertaItem, boveda.estaAbierta() ? Anim::PUERTA_ABIERTA
                                                    : (proporcion < 0.7 ? Anim::PUERTA_DANADA
                                                                        : Anim::PUERTA_CERRADA));
+    // El sprite dañado tiene un margen distinto: se baja para alinear su base.
+    const bool puertaDanada = !boveda.estaAbierta() && proporcion < 0.7;
+    puertaItem->setPos(aEscena(n->obtenerPosicionPuerta())
+                       + QPointF(0.0, puertaDanada ? 8.0 : 0.0));
 
     // --- botín y bananas: se ven si no fueron recogidos y (si son de la bóveda) la puerta está abierta ---
     const QVector<ItemRecolectable>& items = n->obtenerItems();
@@ -774,6 +792,11 @@ void VentanaJuego::actualizarNivel2(double dt) {
 
     // --- patrulla (solo existe en difícil) ---
     const CarroPolicia& policia = n->obtenerCarroPolicia();
+    if (!policia.estaAvisando()) {
+        sonidoAlertaPatrulla->stop();
+    }
+    usarAnimacion(policiaItem, policia.estaEmbestiendo()
+                   ? Anim::CARRO_POLICIA_ALERTA : Anim::CARRO_POLICIA);
     policiaItem->setVisible(policia.estaEnPantalla());
     policiaItem->setPos(aEscena(policia.obtenerPosicion()));
 
@@ -782,10 +805,10 @@ void VentanaJuego::actualizarNivel2(double dt) {
     sincronizarRecolectables(n->obtenerRecolectables());
 
     // --- letrero de peligro ---
-    const bool peligro = policia.estaEnPantalla() && policia.estaCercaDelJugador();
+    const bool peligro = policia.estaAvisando() || policia.estaCercaDelJugador();
     letreroItem->setVisible(peligro);
     if (peligro) {
-        letreroItem->setText("¡Patrulla cerca!");
+        letreroItem->setText(policia.estaAvisando() ? "¡La patrulla va a embestir!" : "¡Patrulla cerca!");
         const QPointF base = aEscena(carro.obtenerPosicion());
         letreroItem->setPos(base.x() - letreroItem->boundingRect().width() / 2.0, base.y() - 70.0);
     }

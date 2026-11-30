@@ -3,6 +3,7 @@
 
 #include <QLineF>
 #include <algorithm>
+#include <cmath>
 
 #include "CarroJugador.h"
 
@@ -27,6 +28,10 @@ CarroPolicia::CarroPolicia()
     yaGolpeo(false),
     cercaDelJugador(false),
     retrocediendo(false),
+    avisando(false),
+    tiempoAviso(0.0),
+    carrilObjetivo(0.0),
+    tiempoEmbestida(0.0),
     embistiendo(false),
     radioSensor(70.0),
     tiempoMaximoCerca(0.4),
@@ -55,6 +60,9 @@ void CarroPolicia::reiniciar() {
     cercaDelJugador = false;
     retrocediendo = false;
     embistiendo = false;
+    avisando = false;
+    tiempoAviso = 0.0;
+    tiempoEmbestida = 0.0;
     tiempoCerca = 0.0;
     tiempoEspera = PRIMERA_ESPERA;
 }
@@ -69,11 +77,13 @@ void CarroPolicia::aparecer(const CarroJugador& jugador) {
 }
 
 void CarroPolicia::activarEmbestida() {
-    if (!activo || !enPantalla || embistiendo || retrocediendo) {
+    if (!activo || !enPantalla || avisando || embistiendo || retrocediendo) {
         return;
     }
 
-    embistiendo = true;
+    avisando = true;
+    tiempoAviso = 1.5;
+    carrilObjetivo = posicion.y();
     tiempoCerca = 0.0;
     yaGolpeo = false;
 }
@@ -95,8 +105,9 @@ void CarroPolicia::actualizar(const CarroJugador& jugador,
 
     const QPointF posicionJugador = jugador.obtenerPosicion();
 
-    // Sigue los cambios de carril del jugador.
-    const double diferenciaY = posicionJugador.y() - posicion.y();
+    // Durante el aviso y la embestida conserva el carril elegido.
+    const double destinoY = (avisando || embistiendo) ? carrilObjetivo : posicionJugador.y();
+    const double diferenciaY = destinoY - posicion.y();
     const double pasoY = VELOCIDAD_LATERAL * deltaTiempo;
 
     posicion.setY(
@@ -121,6 +132,22 @@ void CarroPolicia::actualizar(const CarroJugador& jugador,
 
     posicion.rx() += std::clamp(diferenciaX, -pasoX, pasoX);
 
+    if (!avisando && !embistiendo && !retrocediendo
+        && std::abs(diferenciaX) <= 8.0) {
+        carrilObjetivo = posicionJugador.y();
+        avisando = true;
+        tiempoAviso = 1.5;
+        yaGolpeo = false;
+    } else if (avisando) {
+        tiempoAviso -= deltaTiempo;
+        if (tiempoAviso <= 0.0) {
+            avisando = false;
+            embistiendo = true;
+            tiempoEmbestida = 0.0;
+            tiempoCerca = 0.0;
+        }
+    }
+
     // Comprueba si la patrulla alcanzó al jugador.
     const QLineF distancia(posicion, posicionJugador);
 
@@ -131,6 +158,16 @@ void CarroPolicia::actualizar(const CarroJugador& jugador,
         tiempoCerca += deltaTiempo;
     } else {
         tiempoCerca = 0.0;
+    }
+
+    if (embistiendo) {
+        tiempoEmbestida += deltaTiempo;
+        // Si falla, termina el ataque y vuelve a tomar distancia.
+        if (tiempoEmbestida >= 2.0 && !debeGolpear()) {
+            embistiendo = false;
+            retrocediendo = true;
+            tiempoCerca = 0.0;
+        }
     }
 
     // Después de retirarse, vuelve a seguir al jugador.
@@ -163,6 +200,14 @@ bool CarroPolicia::estaCercaDelJugador() const {
 bool CarroPolicia::debeGolpear() const {
     return embistiendo && enPantalla && !yaGolpeo &&
            tiempoCerca >= tiempoMaximoCerca;
+}
+
+bool CarroPolicia::estaAvisando() const {
+    return activo && enPantalla && avisando;
+}
+
+bool CarroPolicia::estaEmbestiendo() const {
+    return activo && enPantalla && embistiendo;
 }
 
 QPointF CarroPolicia::obtenerPosicion() const {
