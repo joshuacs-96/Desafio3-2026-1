@@ -43,6 +43,7 @@ signals:
     void minionRio();
     void golpeRealizado(int golpesConsecutivos);
     void carroGolpeado();
+    void policiaGolpeoCarro();
     void nivelCompletado(int numero);
     void nivelPerdido(int numero);
     void juegoGanado();

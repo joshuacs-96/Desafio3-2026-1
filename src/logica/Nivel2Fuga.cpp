@@ -43,8 +43,9 @@ void Nivel2Fuga::iniciar() {
     obstaculos.clear();
     recolectables.clear();
     tiempoParaRecolectable = 4.0;
-    tiempoParaObstaculo = 0.2;
+    tiempoParaObstaculo = 0.1;
     ultimoCarril = 1;
+    golpesPolicia = 0;
 }
 
 void Nivel2Fuga::configurarDificultad() {
@@ -54,7 +55,7 @@ void Nivel2Fuga::configurarDificultad() {
     if (modoDificil) {
         carroJugador.establecerIntegridad(70.0);
         velocidadScroll = 105.0;
-        intervaloObstaculos = 0.5;
+        intervaloObstaculos = 0.71;
         danoPolicia = 15;
 
         carroPolicia.configurar(true, 65.0, 0.4, 65.0, 7.0);
@@ -62,8 +63,8 @@ void Nivel2Fuga::configurarDificultad() {
     }
 
     // Fácil: solo esquivar obstáculos, sin patrulla
-    velocidadScroll = 70.0;
-    intervaloObstaculos = 1;
+    velocidadScroll = 80.0;
+    intervaloObstaculos = 0.95;
     danoPolicia = 0;
     carroPolicia.configurar(false, 80.0, 0.8, 130.0, 8.0);
 }
@@ -119,17 +120,29 @@ void Nivel2Fuga::moverCarro(double direccion) {
     }
 }
 
+
 void Nivel2Fuga::generarObstaculo() {
     QRandomGenerator* azar = QRandomGenerator::global();
 
-    // carril al azar, procurando que no sea siempre el mismo
-    int carril = azar->bounded(3);
-    if (carril == ultimoCarril && azar->bounded(100) < 60) {
-        carril = (carril + 1 + azar->bounded(2)) % 3;
-    }
-    ultimoCarril = carril;
+    // Cinco posiciones posibles: tres carriles y dos espacios adicionales.
+    const double posicionesY[] = {
+        CARRIL_Y[0],
+        CARRIL_Y[1],
+        CARRIL_Y[2],
+        125.685,
+        242.393
+    };
 
-    // tipo al azar: tipo, daño y (en el aceite) duración del derrape
+    int posicionElegida = azar->bounded(5);
+
+    // Evitar repetir demasiado la misma posición.
+    if (posicionElegida == ultimoCarril && azar->bounded(100) < 60) {
+        posicionElegida = (posicionElegida + 1 + azar->bounded(4)) % 5;
+    }
+
+    ultimoCarril = posicionElegida;
+
+    // Tipo de obstáculo aleatorio.
     const int sorteo = azar->bounded(100);
     QString tipo;
     int dano = 0;
@@ -149,8 +162,13 @@ void Nivel2Fuga::generarObstaculo() {
         dano = 12;
     }
 
-    obstaculos.append(Obstaculo(tipo, QPointF(X_APARICION, CARRIL_Y[carril]), dano, derrape));
+    // Todos aparecen desde el extremo derecho de la pantalla.
+    obstaculos.append(
+        Obstaculo(tipo, QPointF(X_APARICION, posicionesY[posicionElegida]),
+                  dano, derrape)
+        );
 }
+
 
 void Nivel2Fuga::desplazarObstaculos(double deltaTiempo) {
     const double desplazamiento = velocidadScroll * deltaTiempo;
@@ -188,6 +206,7 @@ void Nivel2Fuga::verificarColisiones() {
         if (!carroJugador.estaProtegido()) {
             carroJugador.recibirDanio(danoPolicia);
             carroJugador.perderBotin(1);
+            golpesPolicia++;
         }
 
         carroPolicia.registrarGolpe();
@@ -249,3 +268,4 @@ const QVector<Obstaculo>& Nivel2Fuga::obtenerObstaculos() const { return obstacu
 double Nivel2Fuga::obtenerTiempoRestante() const { return tiempoRestante; }
 double Nivel2Fuga::obtenerVelocidadScroll() const { return velocidadScroll; }
 bool Nivel2Fuga::estaEnModoDificil() const { return modoDificil; }
+int Nivel2Fuga::obtenerGolpesPolicia() const { return golpesPolicia; }

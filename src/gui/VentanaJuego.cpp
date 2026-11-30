@@ -108,6 +108,18 @@ VentanaJuego::VentanaJuego(GestorJuego* gestor, QWidget* padre)
     sonidoRisa->setAudioOutput(salidaRisa);
     sonidoRisa->setSource(QUrl("qrc:/Audios/Minions laugh sound.mp3"));
 
+    sonidoPolicia = new QMediaPlayer(this);
+    auto* salidaPolicia = new QAudioOutput(this);
+    salidaPolicia->setVolume(0.8);
+    sonidoPolicia->setAudioOutput(salidaPolicia);
+    sonidoPolicia->setSource(QUrl("qrc:/Audios/golpe_policia.mp3"));
+
+    sonidoChoque = new QMediaPlayer(this);
+    auto* salidaChoque = new QAudioOutput(this);
+    salidaChoque->setVolume(0.8);
+    sonidoChoque->setAudioOutput(salidaChoque);
+    sonidoChoque->setSource(QUrl("qrc:/Audios/choque_carro.mp3"));
+
     sonidoGolpe = new QMediaPlayer(this);
     salidaGolpe = new QAudioOutput(this);
     sonidoGolpe->setAudioOutput(salidaGolpe);
@@ -125,6 +137,8 @@ VentanaJuego::VentanaJuego(GestorJuego* gestor, QWidget* padre)
     connect(gestor, &GestorJuego::estadoActualizado, this, &VentanaJuego::actualizarVista);
     connect(gestor, &GestorJuego::minionRio, this, &VentanaJuego::reproducirRisa);
     connect(gestor, &GestorJuego::golpeRealizado, this, &VentanaJuego::reproducirGolpe);
+    connect(gestor, &GestorJuego::carroGolpeado, this, &VentanaJuego::reproducirChoque);
+    connect(gestor, &GestorJuego::policiaGolpeoCarro, this, &VentanaJuego::reproducirGolpePolicia);
 
     // En cola, para que los mensajes no se muestren dentro del tick del temporizador
     connect(gestor, &GestorJuego::nivelCompletado, this, &VentanaJuego::mostrarFinDeNivel,
@@ -142,6 +156,18 @@ void VentanaJuego::reproducirRisa() {
     sonidoRisa->stop();
     sonidoRisa->setPosition(0);
     sonidoRisa->play();
+}
+
+void VentanaJuego::reproducirGolpePolicia() {
+    sonidoPolicia->stop();
+    sonidoPolicia->setPosition(0);
+    sonidoPolicia->play();
+}
+
+void VentanaJuego::reproducirChoque() {
+    sonidoChoque->stop();
+    sonidoChoque->setPosition(0);
+    sonidoChoque->play();
 }
 
 void VentanaJuego::reproducirGolpe(int golpesConsecutivos) {
@@ -273,6 +299,8 @@ void VentanaJuego::construirNivel(int numero) {
     enMenu = false;
     limiteSonidoGolpe->stop();
     sonidoGolpe->stop();
+    sonidoPolicia->stop();
+    sonidoChoque->stop();
     if (musicaFondo->playbackState() != QMediaPlayer::PlayingState) {
         musicaFondo->play();
     }

@@ -54,6 +54,8 @@ private:
     void actualizarBarra(QLabel* etiqueta, int columna, double proporcion);
     void reproducirGolpe(int golpesConsecutivos);
     void reproducirRisa();
+    void reproducirGolpePolicia();
+    void reproducirChoque();
     void sincronizarObstaculos(const QVector<Obstaculo>& obstaculos);
     void sincronizarRecolectables(const QVector<ItemRecolectable>& items);
 
@@ -81,6 +83,8 @@ private:
     QMediaPlayer* musicaFondo;
     QMediaPlayer* sonidoRisa;
     QMediaPlayer* sonidoGolpe;
+    QMediaPlayer* sonidoPolicia;
+    QMediaPlayer* sonidoChoque;
     QAudioOutput* salidaGolpe;
     QTimer* limiteSonidoGolpe;
 

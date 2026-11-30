@@ -211,10 +211,17 @@ void GestorJuego::tickNivel2(double dt) {
     }
 
     const double integridadAntes = n2->obtenerCarroJugador().obtenerIntegridad();
+    const double escudoAntes = n2->obtenerCarroJugador().obtenerTiempoEscudo();
+    const int golpesPoliciaAntes = n2->obtenerGolpesPolicia();
     n2->actualizar(dt);
 
-    if (n2->obtenerCarroJugador().obtenerIntegridad() < integridadAntes) {
-        emit carroGolpeado();
+    if (n2->obtenerGolpesPolicia() > golpesPoliciaAntes) {
+        emit policiaGolpeoCarro();          // golpe de la patrulla
+    } else if (n2->obtenerCarroJugador().obtenerIntegridad() < integridadAntes) {
+        emit carroGolpeado();               // choque con obstáculo
+    }
+    if (n2->obtenerCarroJugador().obtenerTiempoEscudo() > escudoAntes) {
+        emit minionRio();
     }
 }
 
